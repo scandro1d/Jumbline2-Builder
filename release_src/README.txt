@@ -99,6 +99,9 @@ This is an unofficial fan project. It is not affiliated with or endorsed
 by Brainium Studios. Jumbline is a trademark of its owner. Use it only
 with an APK you are entitled to use.
 
+The builder's own code is MIT licensed (LICENSE.txt). It does not cover
+the game itself.
+
 builder.exe includes open-source software; see the "licenses" folder:
 Python, Tcl/Tk, Capstone, pyelftools, Pillow, cryptography, cffi,
 pycparser, and the PyInstaller bootloader.

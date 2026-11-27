@@ -42,6 +42,11 @@ python builder/builder.py --cli path\to\Jumbline2.apk --abi arm64-v8a,x86_64   #
 python tools/make_release.py 1.0                                               # builds release/Jumbline2-Builder-v1.0.zip
 ```
 
+## License
+
+The code in this repository is released under the [MIT License](LICENSE). It does not cover the game
+itself, which belongs to its owner.
+
 ## Legal
 
 This is an unofficial fan project, not affiliated with or endorsed by Brainium Studios. Jumbline is

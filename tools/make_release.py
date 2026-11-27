@@ -18,7 +18,8 @@ def main(version='1.0'):
                            os.path.join(ROOT, 'builder', 'builder.spec')])
     name = 'Jumbline2-Builder'
     files = {name + '/builder.exe': os.path.join(ROOT, 'dist', 'builder.exe'),
-             name + '/README.txt': os.path.join(ROOT, 'release_src', 'README.txt')}
+             name + '/README.txt': os.path.join(ROOT, 'release_src', 'README.txt'),
+             name + '/LICENSE.txt': os.path.join(ROOT, 'LICENSE')}
     lic = os.path.join(ROOT, 'release_src', 'licenses')
     for f in sorted(os.listdir(lic)):
         files['%s/licenses/%s' % (name, f)] = os.path.join(lic, f)
