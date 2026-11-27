@@ -3,3 +3,12 @@ extracted/
 build/
 *.apk
 .sdk
+builder/toolchain/
+builder/work/
+builder/output/
+builder/signing-key.pem
+signing-key.pem
+dist/
+release/
+*.spec.bak
+__pycache__/

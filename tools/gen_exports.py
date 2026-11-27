@@ -52,7 +52,10 @@ def sig_types(sig):
 
 
 def main(dex, exports, outp):
-    natives = parse_natives(dex)
+    return generate(parse_natives(dex), exports, outp)
+
+
+def generate(natives, exports, outp, log=print):
     lines = ['#include "rt.h"', '#include "rt_jni.h"', '']
     missing = []
     for line in open(exports):
@@ -103,7 +106,8 @@ def main(dex, exports, outp):
         lines.append('}')
         lines.append('')
     open(outp, 'w').write('\n'.join(lines))
-    print('exports generated; missing signatures for:', missing)
+    log('exports generated; missing signatures for: %s' % missing)
+    return missing
 
 
 if __name__ == '__main__':
