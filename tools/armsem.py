@@ -193,6 +193,23 @@ def decode_arm(w, cx):
         if mask & 8:
             cx.emit('{ uint32_t _m = %s; c->N = _m >> 31; c->Z = (_m >> 30) & 1; c->C = (_m >> 29) & 1; c->V = (_m >> 28) & 1; c->Q = (_m >> 27) & 1; }' % v)
         return {'kind': 'normal'}
+    ex = w & 0x0ff00ff0
+    if (w & 0x0f900ff0) == 0x01900f90 and (w & 0xf) == 0xf:   # LDREX{,D,B,H}
+        rn, rt = (w >> 16) & 0xf, (w >> 12) & 0xf
+        sz = {0x01900f90: 4, 0x01b00f90: 8, 0x01d00f90: 1, 0x01f00f90: 2}[ex]
+        if sz == 8:
+            cx.emit('{ uint32_t _a = R(%d); uint64_t _v = LDEX64(c, _a); R(%d) = (uint32_t)_v; R(%d) = (uint32_t)(_v >> 32); }' % (rn, rt, rt + 1))
+        else:
+            cx.emit('R(%d) = LDEX(c, R(%d), %d);' % (rt, rn, sz))
+        return {'kind': 'normal'}
+    if (w & 0x0f900ff0) == 0x01800f90:      # STREX{,D,B,H}
+        rn, rd, rt = (w >> 16) & 0xf, (w >> 12) & 0xf, w & 0xf
+        sz = {0x01800f90: 4, 0x01a00f90: 8, 0x01c00f90: 1, 0x01e00f90: 2}[ex]
+        if sz == 8:
+            cx.emit('R(%d) = STEX64(c, R(%d), ((uint64_t)R(%d) << 32) | R(%d));' % (rd, rn, rt + 1, rt))
+        else:
+            cx.emit('R(%d) = STEX(c, R(%d), R(%d), %d);' % (rd, rn, rt, sz))
+        return {'kind': 'normal'}
     if (w & 0x0ff000f0) == 0x01200070:      # BKPT
         return {'kind': 'trap'}
     if (w & 0x0f900090) == 0x01000080:      # SMLAxy / SMULxy / SMLAWy / SMULWy / SMLALxy
@@ -255,6 +272,9 @@ def decode_arm_uncond(w, cx):
         h = (w >> 24) & 1
         tgt = (cx.addr + 8 + off * 4 + h * 2) & 0xffffffff
         return {'kind': 'bl', 'target': tgt | 1}
+    if w == 0xf57ff01f:                      # CLREX
+        cx.emit('c->excl_addr = 0xffffffffu;')
+        return {'kind': 'normal'}
     if (w & 0xfd70f000) == 0xf550f000:       # PLD
         return {'kind': 'normal'}
     if (w & 0xfffffff0) == 0xf57ff050 or (w & 0xfffffff0) == 0xf57ff040 \
