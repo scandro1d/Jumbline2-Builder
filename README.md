@@ -15,6 +15,9 @@ APK, and click **Build**. `README.txt` inside the zip has the full instructions.
 
 Supported input: **Jumbline 2 Free 2.1.2.30** (`com.brainium.jumbline2free`).
 
+By default the build removes ads and hides the Upgrade/Facebook/Twitter/Remove Ads buttons
+(`NO_AD_OVERRIDES` in `tools/translate.py`); pass `--keep-ads` or untick the checkbox to keep them.
+
 ## How it works
 
 | Step | Code |

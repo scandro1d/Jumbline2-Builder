@@ -76,11 +76,12 @@ class _LogWriter(io.TextIOBase):
         return len(s)
 
 
-def build(apk, abis, log=print, stage=lambda name, frac=None: None, keep_work=False):
+def build(apk, abis, log=print, stage=lambda name, frac=None: None, keep_work=False, remove_ads=True):
     """Run the whole build. Returns the output APK path."""
     import translate  # heavy import (capstone)
     desc = check_apk(apk)
     log('Input: %s (%s)' % (os.path.basename(apk), desc))
+    log('Ads: %s' % ('removed' if remove_ads else 'kept'))
     ndk = toolchain.find_ndk(cache_dir())
     if not ndk:
         raise BuildError('Android NDK not found.')
@@ -100,7 +101,7 @@ def build(apk, abis, log=print, stage=lambda name, frac=None: None, keep_work=Fa
         real = sys.stdout
         log = lambda s: print(s, file=real, flush=True)  # noqa: E731
     with contextlib.redirect_stdout(_LogWriter(log)):
-        t = translate.Translator(so)
+        t = translate.Translator(so, remove_ads=remove_ads)
         t.write(gen)
     if t.stats.get('unsupported'):
         raise BuildError('translation hit %d unsupported instructions' % t.stats['unsupported'])

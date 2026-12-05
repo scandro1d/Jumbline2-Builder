@@ -339,6 +339,14 @@ static uint32_t pad_owner(uint32_t pad) {
 }
 
 /* libunwind's restoreCoreAndJumpTo: r0 -> {r0..r15}. */
+/* Replaces the game's ad functions when ads are removed. */
+void OVR_noad(CPU *c) { R(0) = 0; R(1) = 0; }
+/* Rect-returning layout helper (result pointer in r0): place it far off-screen. */
+void OVR_offscreen_rect(CPU *c) {
+    float r[4] = { -10000.0f, -10000.0f, 0.0f, 0.0f };
+    memcpy(g_mem + R(0), r, sizeof r);
+}
+
 void OVR_jumpto(CPU *c) {
     uint32_t regs = R(0);
     uint32_t v[16];

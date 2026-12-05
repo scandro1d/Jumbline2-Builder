@@ -64,6 +64,14 @@ INSTALLING ON YOUR PHONE
    installing apps from files. Turn it off to install, then on again.
 
 
+ADS
+---
+By default the builder removes the game's ads (interstitials between
+levels, banners) and hides the Upgrade, Facebook, Twitter and "Remove Ads"
+buttons. Untick "Remove ads & promo buttons" (or use --keep-ads on the
+command line) to build the game unchanged.
+
+
 KEEP signing-key.pem SAFE
 -------------------------
 The first build creates signing-key.pem next to builder.exe. It is your
@@ -90,7 +98,8 @@ KNOWN LIMITATIONS
 
 COMMAND LINE
 ------------
-  builder.exe --cli <your.apk> [--abi arm64-v8a,x86_64] [--accept-ndk-license]
+  builder.exe --cli <your.apk> [--abi arm64-v8a,x86_64] [--keep-ads]
+              [--accept-ndk-license]
 
 
 LEGAL

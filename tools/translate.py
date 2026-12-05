@@ -54,19 +54,54 @@ OVERRIDES = {
 # Unnamed guest routines replaced by address (libunwind register restore).
 ADDR_OVERRIDES = {0x17a138: 'OVR_jumpto'}
 
+# Ad removal: the ad mediator's entry points become no-ops that return 0,
+# and the upsell/social buttons are laid out off-screen with inert handlers.
+# AdCheckpoint is what the game calls between levels to show an interstitial;
+# the fetch functions stop ad SDK and ad-config downloads.
+NO_AD_OVERRIDES = {
+    '_ZN4Brad12AdCheckpointEv': 'OVR_noad',
+    '_ZN4Brad19FetchInterstitialAdEv': 'OVR_noad',
+    '_ZN4Brad29FetchInterstitialAdAfterDelayEd': 'OVR_noad',
+    '_ZN4Brad18ShowInterstitialAdEv': 'OVR_noad',
+    '_ZN4Brad21InterstitialAdIsReadyEv': 'OVR_noad',
+    '_ZN4Brad13FetchBannerAdEv': 'OVR_noad',
+    '_ZN4Brad23FetchBannerAdAfterDelayEd': 'OVR_noad',
+    '_ZN4Brad12ShowBannerAdEv': 'OVR_noad',
+    '_ZN4Brad16ShowNextBannerAdEv': 'OVR_noad',
+    '_ZN17BradParamsFetcher10CheckpointEv': 'OVR_noad',
+    '_ZN7Android11Advertising6ShowAdEv': 'OVR_noad',
+    '_ZN7Android11Advertising16ShowTapjoyOffersEv': 'OVR_noad',
+    # hide the "Remove Ads" upsell link on the level-complete screen
+    '_ZN8GameView16GetRemoveAdsRectEN1G4RectE': 'OVR_offscreen_rect',
+    '_ZN8GameView9RemoveAdsEv': 'OVR_noad',
+    # hide the home screen's Upgrade link and Facebook/Twitter buttons
+    '_ZN4Menu14GetBuyFullRectEN1G4RectE': 'OVR_offscreen_rect',
+    '_ZN4Menu15GetFacebookRectEN1G4RectE': 'OVR_offscreen_rect',
+    '_ZN4Menu14GetTwitterRectEN1G4RectE': 'OVR_offscreen_rect',
+    '_ZN4Menu7BuyFullEv': 'OVR_noad',
+    '_ZN4Menu12ShowFacebookEv': 'OVR_noad',
+    '_ZN4Menu11ShowTwitterEv': 'OVR_noad',
+}
+
 
 def fname(a):
     return 'F_%06x' % (a & ~1)
 
 
 class Translator:
-    def __init__(self, path):
+    def __init__(self, path, remove_ads=True):
         self.img = Image(path)
         print('discovering functions...')
         self.funcs, self.dis = discover(self.img, verbose=False)
         self.thumb_of = {a: f.thumb for a, f in self.funcs.items()}
         self.override_addr = dict(ADDR_OVERRIDES)
-        for n, h in OVERRIDES.items():
+        ovr = dict(OVERRIDES)
+        if remove_ads:
+            ovr.update(NO_AD_OVERRIDES)
+            missing = [n for n in NO_AD_OVERRIDES if n not in self.img.defined]
+            if missing:
+                print('warning: ad functions not found:', ', '.join(missing))
+        for n, h in ovr.items():
             if n in self.img.defined:
                 self.override_addr[self.img.defined[n] & ~1] = h
         self.setjmp_name = 'setjmp'
@@ -358,5 +393,5 @@ class Translator:
 
 
 if __name__ == '__main__':
-    t = Translator(sys.argv[1])
+    t = Translator(sys.argv[1], remove_ads='--keep-ads' not in sys.argv)
     t.write(sys.argv[2])

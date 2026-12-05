@@ -1,7 +1,7 @@
 """Jumbline 2 Builder: turns your own Jumbline 2 APK into a 64-bit APK
 that runs on current Android phones.
 
-GUI by default. Command line: builder.exe --cli <apk> [--abi arm64-v8a,x86_64] [--accept-ndk-license]"""
+GUI by default. Command line: builder.exe --cli <apk> [--abi arm64-v8a,x86_64] [--keep-ads] [--accept-ndk-license]"""
 import os
 import queue
 import sys
@@ -64,7 +64,7 @@ def cli(argv):
         i += 1
     apk = apk or find_default_apk()
     if not apk:
-        print('usage: builder --cli <Jumbline2.apk> [--abi arm64-v8a,x86_64] [--accept-ndk-license]')
+        print('usage: builder --cli <Jumbline2.apk> [--abi arm64-v8a,x86_64] [--keep-ads] [--accept-ndk-license]')
         return 2
     try:
         pipeline.check_apk(apk)
@@ -75,7 +75,8 @@ def cli(argv):
             toolchain.download_ndk(pipeline.cache_dir(), print,
                                    lambda d, n: print('\r  %3d%%' % (100 * d // n), end='', flush=True))
             print()
-        out = pipeline.build(apk, abis, print, lambda s, f=None: s and print(s))
+        out = pipeline.build(apk, abis, print, lambda s, f=None: s and print(s),
+                             remove_ads='--keep-ads' not in args)
         print('Done:', out)
         return 0
     except BuildError as e:
@@ -134,6 +135,9 @@ def gui():
         v = tk.BooleanVar(value=(abi == 'arm64-v8a'))
         abi_vars[abi] = v
         ttk.Checkbutton(abi_frame, text=label, variable=v).pack(side='left', padx=(10, 0))
+
+    ads_var = tk.BooleanVar(value=True)
+    ttk.Checkbutton(abi_frame, text='Remove ads & promo buttons', variable=ads_var).pack(side='left', padx=(24, 0))
 
     btns = ttk.Frame(frm)
     btns.grid(row=4, column=0, columnspan=3, sticky='ew', pady=10)
@@ -198,12 +202,12 @@ def gui():
     def stage(name, frac=None):
         q.put(('stage', name, frac))
 
-    def worker(apk, abis, need_ndk):
+    def worker(apk, abis, need_ndk, remove_ads):
         try:
             if need_ndk:
                 stage('Downloading Android NDK...', 0.0)
                 toolchain.download_ndk(pipeline.cache_dir(), log, lambda d, n: stage(None, d / n))
-            out = pipeline.build(apk, abis, log, stage)
+            out = pipeline.build(apk, abis, log, stage, remove_ads=remove_ads)
             log('Done: ' + out)
             q.put(('done', out, None))
         except BuildError as e:
@@ -236,7 +240,7 @@ def gui():
         logbox.configure(state='normal')
         logbox.delete('1.0', 'end')
         logbox.configure(state='disabled')
-        threading.Thread(target=worker, args=(apk, abis, need_ndk), daemon=True).start()
+        threading.Thread(target=worker, args=(apk, abis, need_ndk, ads_var.get()), daemon=True).start()
 
     build_btn.configure(command=start)
     root.after(100, pump)
